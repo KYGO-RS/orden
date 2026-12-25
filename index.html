@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090b">
+<title>ORDEN ⟁</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#08090b;color:#dce0e8;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;text-align:center;
+ border-bottom:1px solid #30343d;
+ background:#101116;
+}
+.logo{font-size:65px;color:#dce0e8}
+.brand{font-size:27px;letter-spacing:9px;font-weight:bold}
+.subtitle{font-size:10px;color:#858b97;letter-spacing:4px;margin-top:8px}
+nav{
+ display:flex;overflow-x:auto;gap:8px;
+ padding:12px;background:#101116;
+}
+nav button{
+ background:#20232b;color:#ddd;border:1px solid #383d48;
+ padding:11px 15px;border-radius:7px;white-space:nowrap;
+}
+button{cursor:pointer}
+main{padding:17px;max-width:650px;margin:auto}
+section{display:none}
+section.active{display:block}
+.panel{
+ background:#11141a;border:1px solid #30343d;
+ padding:18px;border-radius:12px;margin-bottom:15px;
+}
+h2{font-size:19px;letter-spacing:2px}
+.muted{color:#858b97;font-size:12px}
+.big{font-size:30px;letter-spacing:5px}
+input,textarea{
+ width:100%;padding:13px;background:#08090b;
+ color:white;border:1px solid #3a404c;
+ border-radius:7px;margin:8px 0;
+}
+.action{
+ background:#dce0e8;color:#08090b;
+ border:0;padding:12px 16px;border-radius:7px;
+ font-weight:bold;margin-top:7px;
+}
+.symbols{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+}
+.symbol{
+ background:#1a1d24;border:1px solid #30343d;
+ border-radius:7px;padding:10px;text-align:center;
+}
+.symbol strong{display:block;font-size:25px}
+.symbol small{color:#9299a6}
+.result{
+ padding:15px;background:#08090b;border:1px solid #30343d;
+ border-radius:8px;overflow-wrap:anywhere;font-size:21px;
+}
+.item{padding:12px 0;border-bottom:1px solid #30343d}
+footer{text-align:center;padding:25px;color:#777;font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">⟁</div>
+<div class="brand">ORDEN</div>
+<div class="subtitle">THE SYMBOL REMAINS</div>
+</header>
+
+<nav>
+<button onclick="show('home')">Главная</button>
+<button onclick="show('script')">Алфавит</button>
+<button onclick="show('members')">Участники</button>
+<button onclick="show('archive')">Архив</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+<div class="panel" style="text-align:center">
+<div class="big">⟁ ORDEN ⟁</div>
+<p class="muted">SYSTEM OS/26</p>
+<h2>«Мы — знак, который невозможно стереть»</h2>
+</div>
+<div class="panel">
+<h2>СИСТЕМА</h2>
+<div class="item">⟁ Главный символ</div>
+<div class="item">⌬ Алфавит OS/26</div>
+<div class="item">ORD-XXX Нумерация</div>
+<div class="item">⊛ Архив сообщений</div>
+</div>
+<div class="panel">
+<div class="muted">СТАТУС СИСТЕМЫ</div>
+<h2>ONLINE</h2>
+</div>
+</section>
+
+<section id="script">
+<div class="panel">
+<h2>ORDEN SCRIPT</h2>
+<p class="muted">Собственный алфавит OS/26</p>
+<div class="symbols" id="alphabet"></div>
+</div>
+<div class="panel">
+<h2>ПЕРЕВОДЧИК</h2>
+<textarea id="inputText" placeholder="Введите текст..."></textarea>
+<button class="action" onclick="translateText()">ПЕРЕВЕСТИ</button>
+<div class="result" id="translated">Результат появится здесь</div>
+<button class="action" onclick="copyResult()">КОПИРОВАТЬ</button>
+</div>
+</section>
+
+<section id="members">
+<div class="panel">
+<h2>РЕЕСТР УЧАСТНИКОВ</h2>
+<div class="muted">Добавление участников</div>
+<input id="memberName" placeholder="Имя или псевдоним">
+<button class="action" onclick="addMember()">ДОБАВИТЬ</button>
+</div>
+<div class="panel">
+<h2>СПИСОК</h2>
+<div id="memberList"></div>
+</div>
+</section>
+
+<section id="archive">
+<div class="panel">
+<h2>АРХИВ ORDEN</h2>
+<textarea id="archiveText" placeholder="Введите сообщение..."></textarea>
+<button class="action" onclick="addArchive()">СОХРАНИТЬ</button>
+</div>
+<div class="panel">
+<h2>СОХРАНЁННЫЕ ЗАПИСИ</h2>
+<div id="archiveList"></div>
+</div>
+</section>
+
+</main>
+
+<footer>⟁ ORDEN • OS/26 • 2026</footer>
+
+<script>
+const letters={
+"А":"⟐","Б":"⟑","В":"⟒","Г":"⟓",
+"Д":"⟔","Е":"⟕","Ё":"⟖","Ж":"⟗",
+"З":"⟘","И":"⟙","Й":"⟚","К":"⟛",
+"Л":"⟜","М":"⟝","Н":"⟞","О":"⟟",
+"П":"⟠","Р":"⌬","С":"⊛","Т":"⊠",
+"У":"⊡","Ф":"⊞","Х":"⌖","Ц":"⌗",
+"Ч":"⌘","Ш":"⌑","Щ":"⌜","Ъ":"⌝",
+"Ы":"⌞","Ь":"⌟","Э":"⌢","Ю":"⌣",
+"Я":"⌤"
+};
+
+function show(id){
+ document.querySelectorAll("main section")
+ .forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+function buildAlphabet(){
+ const box=document.getElementById("alphabet");
+ Object.entries(letters).forEach(([letter,symbol])=>{
+  box.innerHTML+=`<div class="symbol">
+  <strong>${symbol}</strong><small>${letter}</small></div>`;
+ });
+}
+
+function translateText(){
+ const text=document.getElementById("inputText").value.toUpperCase();
+ let result="";
+ for(const char of text){
+  result+=letters[char] || (char===" "?" // ":char);
+ }
+ document.getElementById("translated").textContent=result;
+}
+
+function copyResult(){
+ const text=document.getElementById("translated").textContent;
+ navigator.clipboard.writeText(text);
+}
+
+function getMembers(){
+ return JSON.parse(localStorage.getItem("orden_members")||"[]");
+}
+
+function addMember(){
+ const input=document.getElementById("memberName");
+ const name=input.value.trim();
+ if(!name)return;
+ const members=getMembers();
+ members.push({
+  id:"ORD-"+String(members.length+1).padStart(3,"0"),
+  name:name
+ });
+ localStorage.setItem("orden_members",JSON.stringify(members));
+ input.value="";
+ renderMembers();
+}
+
+function renderMembers(){
+ const box=document.getElementById("memberList");
+ box.innerHTML="";
+ getMembers().forEach(m=>{
+  box.innerHTML+=`<div class="item">
+  <strong>${m.id}</strong><br>${escapeHTML(m.name)}
+  </div>`;
+ });
+}
+
+function getArchive(){
+ return JSON.parse(localStorage.getItem("orden_archive")||"[]");
+}
+
+function addArchive(){
+ const input=document.getElementById("archiveText");
+ const text=input.value.trim();
+ if(!text)return;
+ const records=getArchive();
+ records.unshift({
+  date:new Date().toLocaleString("ru-RU"),
+  text:text
+ });
+ localStorage.setItem("orden_archive",JSON.stringify(records));
+ input.value="";
+ renderArchive();
+}
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function renderArchive(){
+ const box=document.getElementById("archiveList");
+ box.innerHTML="";
+ getArchive().forEach(record=>{
+  box.innerHTML+=`<div class="item">
+  <div class="muted">${escapeHTML(record.date)}</div>
+  ${escapeHTML(record.text)}
+  </div>`;
+ });
+}
+
+buildAlphabet();
+renderMembers();
+renderArchive();
+</script>
+</body>
+</html>
